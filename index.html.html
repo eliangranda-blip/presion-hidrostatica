@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario Interactivo: Presión Hidrostática</title>
+    <style>
+        :root {
+            --primary: #0284c7;
+            --primary-dark: #0369a1;
+            --primary-light: #e0f2fe;
+            --accent: #38bdf8;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+            --error: #ef4444;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        
+        .container { max-width: 750px; width: 100%; background: var(--card-bg); padding: 35px; border-radius: 20px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.3); border: 1px solid #334155; }
+        
+        /* Encabezado e Ilustración */
+        header { text-align: center; margin-bottom: 25px; }
+        h1 { color: var(--accent); font-size: 2rem; margin-bottom: 8px; }
+        header p { color: var(--text-muted); font-size: 1rem; }
+        
+        .water-container {
+            width: 100%; height: 120px; background: linear-gradient(to bottom, #0284c7, #075985); border-radius: 12px; 
+            margin: 20px 0; position: relative; overflow: hidden; display: flex; justify-content: center; align-items: center;
+        }
+        .bubble { position: absolute; background: rgba(255,255,255,0.2); border-radius: 50%; bottom: -20px; animation: floatUp 4s infinite ease-in; }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.5); opacity: 0; }
+            50% { opacity: 0.8; }
+            100% { transform: translateY(-130px) scale(1.2); opacity: 0; }
+        }
+
+        /* Sección Teórica */
+        .theory-box { background: #111827; padding: 20px; border-radius: 12px; margin-bottom: 25px; border-left: 5px solid var(--primary); }
+        .formula { font-size: 1.8rem; text-align: center; margin: 10px 0; color: #38bdf8; font-weight: bold; letter-spacing: 1px; }
+        .examples-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; font-size: 0.9rem; color: var(--text-muted); }
+        
+        /* Quiz */
+        .progress-bar { width: 100%; background: #334155; height: 8px; border-radius: 4px; margin-bottom: 20px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s; }
+        .question-text { font-size: 1.2rem; font-weight: 600; margin-bottom: 20px; }
+        
+        .options-list { display: flex; flex-direction: column; gap: 12px; }
+        .option-btn { background: #334155; border: 2px solid #475569; color: var(--text); padding: 14px 20px; border-radius: 10px; text-align: left; font-size: 1rem; cursor: pointer; transition: all 0.2s; }
+        .option-btn:hover:not(:disabled) { background: #475569; border-color: var(--accent); transform: translateX(5px); }
+        .option-btn.correct { background: rgba(16, 185, 129, 0.2); border-color: var(--success); color: #34d399; }
+        .option-btn.incorrect { background: rgba(239, 68, 68, 0.2); border-color: var(--error); color: #f87171; }
+        
+        /* Inputs y Relacionar */
+        .input-fill { background: #334155; border: 2px solid #475569; padding: 10px; border-radius: 8px; color: white; font-size: 1rem; width: 100%; text-align: center; margin-bottom: 10px; }
+        .match-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; background: #334155; padding: 10px; border-radius: 8px; }
+        .match-select { background: #1e293b; color: white; padding: 8px; border-radius: 6px; border: 1px solid #475569; }
+
+        #feedback { margin-top: 20px; padding: 15px; border-radius: 10px; display: none; font-size: 0.95rem; }
+        .fb-success { background: rgba(16, 185, 129, 0.15); border: 1px solid var(--success); color: #34d399; }
+        .fb-error { background: rgba(239, 68, 68, 0.15); border: 1px solid var(--error); color: #f87171; }
+
+        .btn-next { background: var(--primary); color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-size: 1rem; font-weight: bold; margin-top: 20px; width: 100%; display: none; }
+        .btn-next:hover { background: var(--primary-dark); }
+
+        /* Pantalla Final */
+        .final-screen { text-align: center; display: none; padding: 20px 0; animation: fadeIn 0.5s ease-in-out; }
+        .medal { font-size: 4.5rem; margin-bottom: 15px; }
+        .ready-banner { background: linear-gradient(135deg, #064e3b 0%, #065f46 100%); border: 2px solid var(--success); padding: 25px; border-radius: 15px; margin-top: 25px; font-size: 1.3rem; font-weight: bold; color: #a7f3d0; line-height: 1.4; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Cuestionario Dinámico: Presión Hidrostática</h1>
+        <p>Refuerza los conceptos clave antes de resolver problemas prácticos.</p>
+    </header>
+
+    <div class="water-container" id="water-visual">
+        <span style="font-weight: bold; letter-spacing: 1px; z-index: 2;" id="water-label">Simulador de Presión Interna</span>
+        <div class="bubble" style="left: 10%; width: 20px; height: 20px; animation-delay: 0s;"></div>
+        <div class="bubble" style="left: 30%; width: 15px; height: 15px; animation-delay: 1.5s;"></div>
+        <div class="bubble" style="left: 50%; width: 25px; height: 25px; animation-delay: 0.7s;"></div>
+        <div class="bubble" style="left: 75%; width: 12px; height: 12px; animation-delay: 2.2s;"></div>
+        <div class="bubble" style="left: 90%; width: 18px; height: 18px; animation-delay: 0.3s;"></div>
+    </div>
+
+    <div class="theory-box" id="theory-box">
+        <h3>💡 Repaso Esencial</h3>
+        <p style="font-size: 0.95rem; margin-top: 5px;">La presión hidrostática es la fuerza por unidad de área que ejerce un líquido en reposo debido a su propio peso.</p>
+        <div class="formula">P = ρ · g · h</div>
+        <div style="font-size: 0.85rem; text-align: center; color: var(--text-muted);">
+            <strong>P</strong>: Presión (Pa) | <strong>ρ</strong>: Densidad (kg/m³) | <strong>g</strong>: Gravedad (~9.8 m/s²) | <strong>h</strong>: Profundidad (m)
+        </div>
+        <div class="examples-grid">
+            <div>🌊 <strong>Piscinas/Buceo:</strong> Sientes dolor en oídos al bajar más.</div>
+            <div>🚢 <strong>Submarinos:</strong> Necesitan paredes blindadas.</div>
+            <div>🧱 <strong>Represas:</strong> Son más anchas en la base.</div>
+            <div>🍾 <strong>Botellas:</strong> El chorro del fondo sale más lejos.</div>
+        </div>
+    </div>
+
+    <div id="quiz-area">
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+        <div id="question-block"></div>
+        <div id="feedback"></div>
+        <button class="btn-next" id="btn-next" onclick="goToNext()">Siguiente Pregunta ➔</button>
+    </div>
+
+    <div class="final-screen" id="final-screen">
+        <h2>Cuestionario Finalizado</h2>
+        <div class="medal" id="medal">🥇</div>
+        <h3 id="score-text">¡Puntuación perfecta!</h3>
+        <p id="sub-score-text" style="color: var(--text-muted); margin-top: 5px;"></p>
+        
+        <div class="ready-banner">
+            🚀 Ahora estás listo para aplicar estos conceptos en ejercicios y experimentos sobre presión hidrostática.
+        </div>
+        
+        <button class="btn-next" style="display:inline-block; margin-top:25px; background:#475569;" onclick="restartQuiz()">Intentar de Nuevo</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { type: "choice", q: "1. ¿Qué le ocurre a la presión hidrostática a medida que descendemos a mayor profundidad en el océano?", o: ["Disminuye de forma exponencial.", "Permanece constante.", "Aumenta debido al peso del agua superior.", "Se reduce a cero."], c: 2, e: "¡Correcto! A mayor profundidad (h), hay más masa de agua encima, aumentando la presión." },
+        { type: "tf", q: "2. Verdadero o Falso: Si dos fluidos tienen diferente densidad, el más denso ejercerá menor presión a la misma profundidad.", o: ["Verdadero", "Falso"], c: 1, e: "¡Falso! De acuerdo a P = ρgh, a mayor densidad (ρ), mayor será la presión hidrostática generada." },
+        { type: "fill", q: "3. Completa la palabra que falta: La presión hidrostática se mide oficialmente en el Sistema Internacional en ____________ (escríbelo en plural).", c: "pascales", e: "¡Muy bien! El Pascal (Pa) es la unidad de presión estándar equivalente a 1 N/m²." },
+        { type: "choice", q: "4. ¿Por qué la base de una represa de agua es mucho más gruesa que la parte superior?", o: ["Por cuestiones puramente de diseño estético.", "Para soportar la enorme presión hidrostática del fondo.", "Para evitar que el agua se evapore.", "Porque abajo el agua fluye más rápido."], c: 1, e: "¡Exacto! Al aumentar la profundidad, la presión aumenta, por lo que la base debe ser más resistente." },
+        { type: "tf", q: "5. Verdadero o Falso: La presión hidrostática depende directamente de la forma geométrica que tenga el recipiente.", o: ["Verdadero", "Falso"], c: 1, e: "¡Falso! Es la paradoja hidrostática: solo importan la densidad, gravedad y altura, no la forma del envase." },
+        { type: "choice", q: "6. En la fórmula P = ρ·g·h, ¿qué magnitud física representa la letra griega ρ (rho)?", o: ["Peso del fluido.", "Profundidad vertical.", "Aceleración de gravedad.", "Densidad del fluido."], c: 3, e: "¡Perfecto! ρ representa la densidad, medida usualmente en kg/m³." },
+        { type: "choice", q: "7. Si llevamos un tanque de agua a la Luna (donde la gravedad es menor), ¿cómo cambia la presión en el fondo?", o: ["Aumenta.", "Disminuye.", "No cambia.", "Se vuelve infinita."], c: 1, e: "¡Correcto! Al reducirse la gravedad (g), se reduce el peso del líquido y la presión decae." },
+        { type: "fill", q: "8. Completa: La presión se define como la relación matemática entre la _________ aplicada y el área sobre la que actúa.", c: "fuerza", e: "¡Exacto! Presión es igual a Fuerza dividida entre Área (P = F/A)." },
+        { type: "match", q: "9. Relaciona cada variable con su unidad correcta en el S.I:", pairs: [ {l: "Presión (P)", r: ["Metros (m)", "Pascales (Pa)", "kg/m³"], c: 1}, {l: "Densidad (ρ)", r: ["kg/m³", "Pascales (Pa)", "m/s²"], c: 0}, {l: "Profundidad (h)", r: ["Newtons (N)", "Metros (m)", "Litros"], c: 1} ], e: "¡Excelente! Has emparejado correctamente cada variable física con su unidad métrica legal." },
+        { type: "choice", q: "10. ¿Cuál de los siguientes escenarios NO es un ejemplo directo de los efectos de la presión hidrostática?", o: ["El dolor de oídos al sumergirse en una piscina profunda.", "El colapso de un submarino que supera su límite de profundidad.", "El agua saliendo con más fuerza por el orificio inferior de un envase.", "Un globo inflable flotando en el aire caliente."], c: 3, e: "¡Correcto! El globo flotando se explica principalmente por el principio de Arquímedes y empuje térmico atmosférico." }
+    ];
+
+    let currentIdx = 0;
+    let totalScore = 0;
+
+    function renderQuestion() {
+        const q = questions[currentIdx];
+        const block = document.getElementById("question-block");
+        const fb = document.getElementById("feedback");
+        const btnNext = document.getElementById("btn-next");
+        
+        fb.style.display = "none";
+        btnNext.style.display = "none";
+        
+        // Cambiar dinámicamente texto del simulador superior según el avance
+        document.getElementById("water-label").innerText = `Profundidad de Análisis: Nivel ${currentIdx + 1}`;
+
+        // Barra de progreso
+        document.getElementById("progress-fill").style.width = `${(currentIdx / questions.length) * 100}%`;
+
+        let html = `<p class="question-text">${q.q}</p>`;
+
+        if (q.type === "choice" || q.type === "tf") {
+            html += `<div class="options-list">`;
+            q.o.forEach((opt, idx) => {
+                html += `<button class="option-btn" onclick="checkStandard(${idx}, this)">${opt}</button>`;
+            });
+            html += `</div>`;
+        } 
+        else if (q.type === "fill") {
+            html += `
+                <input type="text" id="input-answer" class="input-fill" placeholder="Escribe tu respuesta aquí...">
+                <button class="btn-next" style="display:block;" onclick="checkFill()">Verificar Respuesta</button>
+            `;
+        }
+        else if (q.type === "match") {
+            html += `<div style="display:flex; flex-direction:column; gap:10px;">`;
+            q.pairs.forEach((p, idx) => {
+                html += `
+                    <div class="match-row">
+                        <span><strong>${p.l}</strong></span>
+                        <select class="match-select" id="select-m-${idx}">
+                            <option value="">--Selecciona--</option>
+                            ${p.r.map((option, oIdx) => `<option value="${oIdx}">${option}</option>`).join('')}
+                        </select>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+            html += `<button class="btn-next" style="display:block;" onclick="checkMatch()">Verificar Emparejamiento</button>`;
+        }
+
+        block.innerHTML = html;
+    }
+
+    function checkStandard(selected, btn) {
+        const q = questions[currentIdx];
+        const buttons = document.querySelectorAll(".option-btn");
+        buttons.forEach(b => b.disabled = true);
+
+        if (selected === q.c) {
+            btn.classList.add("correct");
+            showFeedback(true, "¡Excelente! " + q.e);
+            totalScore++;
+        } else {
+            btn.classList.add("incorrect");
+            buttons[q.c].classList.add("correct");
+            showFeedback(false, "Casi lo tienes. " + q.e);
+        }
+    }
+
+    function checkFill() {
+        const q = questions[currentIdx];
+        const input = document.getElementById("input-answer");
+        const val = input.value.trim().toLowerCase();
+        input.disabled = true;
+
+        if (val === q.c) {
+            input.style.borderColor = "var(--success)";
+            showFeedback(true, "¡Sigue así! " + q.e);
+            totalScore++;
+        } else {
+            input.style.borderColor = "var(--error)";
+            showFeedback(false, `Incorrecto. ${q.e}`);
+        }
+    }
+
+    function checkMatch() {
+        const q = questions[currentIdx];
+        let correctCount = 0;
+
+        q.pairs.forEach((p, idx) => {
+            const sel = document.getElementById(`select-m-${idx}`);
+            sel.disabled = true;
+            if (parseInt(sel.value) === p.c) {
+                correctCount++;
+            }
+        });
+
+        if (correctCount === q.pairs.length) {
+            showFeedback(true, "¡Perfecto! Match impecable. " + q.e);
+            totalScore++;
+        } else {
+            showFeedback(false, "Revisa las relaciones físicas. " + q.e);
+        }
+    }
+
+    function showFeedback(isCorrect, text) {
+        const fb = document.getElementById("feedback");
+        fb.className = isCorrect ? "fb-success" : "fb-error";
+        fb.innerHTML = `<strong>${isCorrect ? '✅ ¡Buen trabajo!' : '❌ Nota aclaratoria:'}</strong> <p>${text}</p>`;
+        fb.style.display = "block";
+        document.getElementById("btn-next").style.display = "block";
+        
+        // Quitar botones secundarios intermedios de envío si existen
+        const inlineBtns = document.querySelectorAll("#question-block .btn-next");
+        inlineBtns.forEach(b => b.style.display = "none");
+    }
+
+    function goToNext() {
+        currentIdx++;
+        if (currentIdx < questions.length) {
+            renderQuestion();
+        } else {
+            finishQuiz();
+        }
+    }
+
+    function finishQuiz() {
+        document.getElementById("quiz-area").style.display = "none";
+        document.getElementById("theory-box").style.display = "none";
+        document.getElementById("water-visual").style.display = "none";
+        
+        const finalScreen = document.getElementById("final-screen");
+        finalScreen.style.display = "block";
+        
+        const pct = (totalScore / questions.length) * 100;
+        document.getElementById("sub-score-text").innerText = `Lograste responder correctamente ${totalScore} de un total de ${questions.length} preguntas.`;
+        
+        const medal = document.getElementById("medal");
+        const scoreText = document.getElementById("score-text");
+        
+        if (pct >= 80) {
+            medal.innerText = "👑";
+            scoreText.innerText = "¡Excelente, dominas la Hidrostática!";
+        } else if (pct >= 50) {
+            medal.innerText = "🥇";
+            scoreText.innerText = "¡Buen intento! Tienes bases sólidas.";
+        } else {
+            medal.innerText = "🥈";
+            scoreText.innerText = "Te sugerimos repasar la teoría básica.";
+        }
+    }
+
+    function restartQuiz() {
+        currentIdx = 0;
+        totalScore = 0;
+        document.getElementById("quiz-area").style.display = "block";
+        document.getElementById("theory-box").style.display = "block";
+        document.getElementById("water-visual").style.display = "flex";
+        document.getElementById("final-screen").style.display = "none";
+        renderQuestion();
+    }
+
+    // Carga inicial
+    renderQuestion();
+</script>
+
+</body>
+</html>
